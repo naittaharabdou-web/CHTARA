@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Chtara – Repas sains à petit prix</title>
+<meta name="claude:search" content="Chtara, planificateur de repas en français. On compose la semaine, on modifie prix, plats, calories et devise, on suit budget et calories, et un conseiller répond aux questions. Application verte et orange, créée par Abdelhadi Nait Tahar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hero"><div class="hero-in"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#1F6F5C"/><circle cx="118" cy="122" r="74" fill="#FFF8EC"/><circle cx="118" cy="122" r="52" fill="none" stroke="#1F6F5C" stroke-width="6"/><path d="M96 92v34M106 92v34M116 92v34M96 126q10 10 20 0M106 126v36" fill="none" stroke="#1F6F5C" stroke-width="6" stroke-linecap="round"/><path d="M140 92q22 10 14 38h-8v32" fill="none" stroke="#1F6F5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184" cy="184" r="42" fill="#F59E0B" stroke="#FFF8EC" stroke-width="8"/><circle cx="184" cy="184" r="28" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-dasharray="3 5"/><path d="M184 168v32M174 176q10-8 20 0M174 192q10 8 20 0" fill="none" stroke="#FFF8EC" stroke-width="5" stroke-linecap="round"/></svg>
+
+<div><h1>Chtara</h1><p>Mangez sain et équilibré, dépensez peu.</p><span class="by">par Abdelhadi Nait Tahar</span></div>
+<button id="tg" title="Thème clair / sombre">🌗</button></div></header>
+<nav><a href="#s-param">Paramètres</a><a href="#s-resume">Résumé</a><a href="#s-plan">Planning</a><a href="#s-repas">Repas</a><a href="#s-cal">Calories</a><a href="#s-chat">Conseiller</a></nav>
+<main>
+<section class="card" id="s-param"><h2><span class="ic">⚙️</span>Paramètres</h2><div class="row">
+<label>Devise<select id="cur"></select></label>
+<label id="cw" hidden>Symbole perso<input id="cs" type="text" maxlength="6" style="width:90px"></label>
+<label>Budget de la semaine<input id="bud" type="number" min="0" step="any"></label>
+<label>Nombre de personnes<input id="ppl" type="number" min="1" step="1"></label>
+<label>Objectif calories par jour et par personne<input id="goal" type="number" min="500" step="50"></label>
+<button id="rst">Réinitialiser</button></div></section>
+<section class="card" id="s-resume"><h2><span class="ic">📊</span>Résumé</h2><div class="sum" id="sum"></div><div class="bar" id="bar"><i></i></div><p class="warn" id="wn" hidden></p></section>
+<section class="card" id="s-plan"><h2><span class="ic">📅</span>Planning de la semaine</h2><div class="wrap"><table id="plan"></table></div></section>
+<section class="card" id="s-repas"><h2><span class="ic">🍽️</span>Mes repas, prix et calories (modifiables)</h2>
+<div class="row" style="margin-bottom:14px"><label>Emoji<input id="ne" type="text" class="em" value="🍲" maxlength="4"></label><label>Nom du repas<input id="nn" type="text" placeholder="Ex. : Tajine de légumes"></label><label>Prix (par personne)<input id="np" type="number" min="0" step="any"></label><label>Calories (kcal)<input id="nk" type="number" min="0" step="10"></label><button class="ac" id="add">+ Ajouter</button></div>
+<div class="wrap"><table class="meal"><thead><tr><th>Emoji</th><th>Nom</th><th>Prix</th><th>Calories</th><th>kcal par unité</th><th></th></tr></thead><tbody id="meals"></tbody></table></div></section>
+<section class="card" id="s-cal"><h2><span class="ic">🔥</span>Calculateur de besoins en calories</h2><div class="row"><label>Âge<input id="ag" type="number" value="20" min="10"></label><label>Sexe<select id="sx"><option value="m">Homme</option><option value="f">Femme</option></select></label><label>Poids (kg)<input id="wt" type="number" value="70" min="20"></label><label>Taille (cm)<input id="ht" type="number" value="175" min="100"></label><label>Activité<select id="ac"><option value="1.2">Sédentaire</option><option value="1.375" selected>Légère</option><option value="1.55">Modérée</option><option value="1.725">Intense</option></select></label><button class="ac" id="bmr">Calculer et utiliser</button></div><p class="note" id="bres">Estimation indicative (formule de Mifflin-St Jeor), qui ne remplace pas l’avis d’un médecin ou d’un diététicien.</p></section>
+<section class="card" id="s-chat"><h2><span class="ic">💬</span>Conseiller Chtara</h2><div id="log" class="log"></div><div class="row"><input id="msg" type="text" placeholder="Ex. : repas pas chers, bilan calories, manger sain…" style="flex:1;min-width:180px"><button class="pri" id="send">Envoyer</button></div></section>
+</main>
+<footer>© 2026 · Chtara, application créée par <b>Abdelhadi Nait Tahar</b></footer>
+<script src="app.js"></script></body></html>
