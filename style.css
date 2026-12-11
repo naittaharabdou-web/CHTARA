@@ -64,3 +64,9 @@ footer{text-align:center;color:var(--mu);font-size:.82rem;padding:10px 16px 28px
 @keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}
 @media (max-width:600px){.hero h1{font-size:1.9rem}.hero svg{width:64px;height:64px}.card{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Graphiques, courses, sauvegarde */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}h3{margin:0 0 6px;font-size:.9rem;color:var(--mu)}
+.charts svg{width:100%;height:auto}.bc{fill:var(--pr2)}.bk{fill:var(--ac)}.bv,.bl,.gt{text-anchor:middle;fill:var(--tx);font-size:12px}.bl{fill:var(--mu)}.gt{text-anchor:end;fill:var(--bad);font-weight:700}.gl{stroke:var(--bad);stroke-width:2;stroke-dasharray:6 5}
+#shop{min-width:420px}#shop tr.t td{font-weight:800;color:var(--pr)}
+textarea{width:100%;margin-top:12px;font:inherit;font-size:.8rem;color:var(--tx);background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:10px;resize:vertical}
