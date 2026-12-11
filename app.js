@@ -60,3 +60,42 @@ add(0,"Bonjour ! Je suis le conseiller Chtara. Demandez-moi un bilan du budget, 
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#tg");if(!b)return;var cur=r.getAttribute("data-theme"),dark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches,n=dark?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("chtara-theme",n)}catch(x){}})})();
 /* Battement de cœur : permet à la version .exe de se fermer toute seule */
 if(location.protocol==="http:"&&location.hostname==="127.0.0.1"){var beat=function(){fetch("/ping").catch(function(){})};beat();setInterval(beat,5000)}
+
+/* ===== Fonctions avancées : générateur, graphiques, courses, sauvegarde ===== */
+var JC=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],RAT=[.25,.4,.35];
+function rnd(n){return Math.floor(Math.random()*n)}
+function gen(){
+ var ms=S.meals;if(ms.length<3){$("#genmsg").textContent="Ajoutez au moins 3 repas pour générer un planning.";return}
+ var per=S.bud/S.ppl;
+ function score(pl){var c=0,d=0,i,j,cnt={};for(i=0;i<7;i++){for(j=0;j<3;j++){var m=pl[i*3+j];c+=m.p;d+=Math.abs(m.k-S.goal*RAT[j]);cnt[m.id]=(cnt[m.id]||0)+1}
+  if(pl[i*3]===pl[i*3+1]||pl[i*3]===pl[i*3+2]||pl[i*3+1]===pl[i*3+2])d+=400}
+  for(var id in cnt)if(cnt[id]>4)d+=(cnt[id]-4)*200;
+  return d+Math.max(0,c-per)*80}
+ var best=null,bs=1e18,r,it,k;
+ for(r=0;r<40;r++){var pl=[];for(k=0;k<21;k++)pl.push(ms[rnd(ms.length)]);var s=score(pl);
+  for(it=0;it<800;it++){var ix=rnd(21),old=pl[ix];pl[ix]=ms[rnd(ms.length)];var ns=score(pl);if(ns<=s)s=ns;else pl[ix]=old}
+  if(s<bs){bs=s;best=pl.slice()}}
+ S.plan={};best.forEach(function(m,i){S.plan[Math.floor(i/3)+"-"+(i%3)]=m.id});save();render();
+ var t=0,ks=0;best.forEach(function(m){t+=m.p*S.ppl;ks+=m.k});
+ $("#genmsg").textContent="Planning généré : "+fmt(t)+" pour un budget de "+fmt(S.bud)+(t>S.bud?" (budget trop serré : augmentez-le ou ajoutez des repas moins chers)":"")+", environ "+Math.round(ks/7)+" kcal par jour et par personne."}
+function bars(v,lab,line,ff,cls){var W=640,H=190,p=20,mx=Math.max.apply(null,v.concat([line||0,1]))*1.18,bw=(W-2*p)/v.length,s='<svg viewBox="0 0 '+W+' '+(H+36)+'" role="img">';
+ v.forEach(function(x,i){var h=x/mx*H,X=p+i*bw+bw*.17,c=X+bw*.33;s+='<rect class="'+cls+'" x="'+X+'" y="'+(H-h+14)+'" width="'+bw*.66+'" height="'+h+'" rx="7"/><text class="bv" x="'+c+'" y="'+(H-h+8)+'">'+ff(x)+'</text><text class="bl" x="'+c+'" y="'+(H+32)+'">'+lab[i]+'</text>'});
+ if(line){var y=H-line/mx*H+14;s+='<line class="gl" x1="'+p+'" x2="'+(W-p)+'" y1="'+y+'" y2="'+y+'"/><text class="gt" x="'+(W-p)+'" y="'+(y-6)+'">'+(cls==="bk"?"objectif":"budget/jour")+'</text>'}
+ return s+"</svg>"}
+function extra(){var cs=[],ks=[],i,j;for(i=0;i<7;i++){var c=0,k=0;for(j=0;j<3;j++){c+=cost(i,j);k+=kc(i,j)}cs.push(c);ks.push(k)}
+ $("#chc").innerHTML=bars(cs,JC,S.bud/7,function(x){return Math.round(x)},"bc");$("#chk").innerHTML=bars(ks,JC,S.goal,function(x){return x},"bk");
+ var cnt={},order=[];for(var key in S.plan){var id=S.plan[key];if(id){if(!cnt[id]){cnt[id]=0;order.push(id)}cnt[id]++}}
+ var rows="<thead><tr><th>Repas</th><th>Portions</th><th>Coût</th></tr></thead><tbody>",tot=0;
+ order.forEach(function(id){var m=meal(id);if(!m)return;var p=cnt[id]*S.ppl,c=p*m.p;tot+=c;rows+="<tr><td>"+esc(m.e+" "+m.n)+"</td><td>"+p+"</td><td>"+fmt(c)+"</td></tr>"});
+ $("#shop").innerHTML=order.length?rows+'<tr class="t"><td>Total</td><td></td><td>'+fmt(tot)+"</td></tr></tbody>":"<tbody><tr><td>Le planning est vide.</td></tr></tbody>"}
+function dl(n,t,ty){try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+var _calc=calc;calc=function(){_calc();extra()};
+document.addEventListener("click",function(e){var t=e.target,id=t.id;
+ if(id==="gen")gen();
+ if(id==="clr"){S.plan={};save();render();$("#genmsg").textContent="Planning vidé."}
+ if(id==="cpy"){var tx="Liste de courses Chtara\n";[].forEach.call(document.querySelectorAll("#shop tbody tr"),function(r){tx+=[].map.call(r.cells,function(c){return c.textContent}).join(" | ")+"\n"});
+  try{navigator.clipboard.writeText(tx).then(function(){$("#cpm").textContent="Liste copiée."},function(){$("#cpm").textContent="Copie impossible."})}catch(x){$("#cpm").textContent="Copie impossible."}}
+ if(id==="exj"){var j=JSON.stringify(S,null,1);$("#bk").value=j;dl("chtara-sauvegarde.json",j,"application/json")}
+ if(id==="exc"){var c="Jour;Petit-déj.;Déjeuner;Dîner\n";DAYS.forEach(function(d,i){c+=d+";"+[0,1,2].map(function(j){var m=meal(S.plan[i+"-"+j]);return m?m.n:""}).join(";")+"\n"});$("#bk").value=c;dl("chtara-planning.csv","\ufeff"+c,"text/csv")}
+ if(id==="imj"){try{var o=JSON.parse($("#bk").value);if(!o||o.v!==2||!Array.isArray(o.meals))throw 0;S=o;save();render();$("#bk").value=""}catch(x){$("#bk").value="Sauvegarde invalide : collez ici un fichier JSON exporté par Chtara."}}});
+extra();
